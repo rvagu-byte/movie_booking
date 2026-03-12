@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CineMax{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #F5C518;
+      --red:  #E50914;
+      --dark: #0A0A0F;
+      --card: #13131A;
+      --border: #2A2A3A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--dark);
+      color: #E8E8F0;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Bebas Neue', cursive; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: #c40812; transform: translateY(-1px); }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: #aaa;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .gold { color: var(--gold); }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .badge-genre {
+      background: rgba(245,197,24,0.12);
+      color: var(--gold);
+      border: 1px solid rgba(245,197,24,0.25);
+    }
+    .alert {
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .alert-success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #4ade80; }
+    .alert-error   { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.3);  color: #f87171; }
+    input, select, textarea {
+      background: #1A1A26;
+      border: 1px solid var(--border);
+      color: #E8E8F0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; font-weight: 500; }
+    .nav-link {
+      color: #aaa;
+      font-weight: 500;
+      font-size: 14px;
+      transition: color 0.2s;
+      text-decoration: none;
+    }
+    .nav-link:hover { color: white; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav style="background: rgba(10,10,15,0.95); border-bottom: 1px solid var(--border); position: sticky; top:0; z-index:100; backdrop-filter: blur(10px);">
+  <div style="max-width:1200px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:60px;">
+    <a href="/" style="text-decoration:none;">
+      <span class="font-display gold" style="font-size:28px; letter-spacing:2px;">CINEMAX</span>
+    </a>
+    <div style="display:flex; gap:24px; align-items:center;">
+      <a href="/" class="nav-link">Movies</a>
+      {% if current_user.is_authenticated %}
+        <a href="/my-bookings" class="nav-link">My Bookings</a>
+        {% if current_user.is_admin %}
+          <a href="/admin/" class="nav-link gold">Admin</a>
+        {% endif %}
+        <span style="color:#555;">|</span>
+        <span style="color:#aaa; font-size:14px;">{{ current_user.name }}</span>
+        <a href="/logout" class="btn-ghost" style="padding:6px 16px; font-size:13px;">Logout</a>
+      {% else %}
+        <a href="/login" class="nav-link">Login</a>
+        <a href="/register" class="btn-primary" style="padding:7px 18px; font-size:13px;">Sign Up</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<div style="max-width:1200px; margin:0 auto; padding:0 24px;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="margin-top:16px;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+</div>
+
+<!-- MAIN -->
+<main style="max-width:1200px; margin:0 auto; padding:32px 24px;">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid var(--border); margin-top:60px; padding:24px; text-align:center; color:#555; font-size:13px;">
+  <span class="font-display gold" style="font-size:20px;">CINEMAX</span>
+  <p style="margin-top:6px;">© 2026 CineMax Booking System</p>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

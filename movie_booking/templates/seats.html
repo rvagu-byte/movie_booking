@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ showtime.movie.title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .seat {
+    width: 36px; height: 36px;
+    border-radius: 8px 8px 4px 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+  }
+  .seat.available {
+    background: #1E2D1E;
+    border-color: #2D4A2D;
+    color: #4ade80;
+  }
+  .seat.available:hover {
+    background: #2D4A2D;
+    border-color: #4ade80;
+    transform: scale(1.1);
+  }
+  .seat.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #000;
+    transform: scale(1.08);
+  }
+  .seat.booked {
+    background: #1A1A1A;
+    border-color: #2A2A2A;
+    color: #444;
+    cursor: not-allowed;
+  }
+  .screen-line {
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 2px;
+    margin: 0 auto 8px;
+    max-width: 460px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:700px; margin:0 auto;">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:8px;">
+    <a href="/movie/{{ showtime.movie_id }}" style="color:#666; font-size:13px; text-decoration:none;">← Back to {{ showtime.movie.title }}</a>
+  </div>
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:32px;">
+    <div>
+      <h1 style="font-size:26px; font-weight:700;">{{ showtime.movie.title }}</h1>
+      <p style="color:#777; font-size:14px; margin-top:4px;">{{ showtime.show_date }} &nbsp;·&nbsp; {{ showtime.show_time }} &nbsp;·&nbsp; Screen 1</p>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:24px; font-weight:700; color:white;">₹{{ "%.0f"|format(showtime.price) }}</div>
+      <div style="font-size:12px; color:#777;">per seat</div>
+    </div>
+  </div>
+
+  <!-- SCREEN -->
+  <div style="text-align:center; margin-bottom:32px;">
+    <div class="screen-line"></div>
+    <span style="font-size:11px; color:#555; letter-spacing:2px; text-transform:uppercase;">SCREEN</span>
+  </div>
+
+  <!-- SEAT MAP -->
+  <div id="seatMap" style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+    {% for row_label, seats in rows.items() %}
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="width:20px; text-align:center; font-size:12px; color:#555; font-weight:600;">{{ row_label }}</span>
+      <div style="display:flex; gap:6px;">
+        {% for seat in seats %}
+        <div class="seat {{ seat.status }}"
+             data-id="{{ seat.id }}"
+             data-label="{{ seat.seat_label }}"
+             {% if seat.status == 'available' %}onclick="toggleSeat(this)"{% endif %}>
+          {{ seat.number }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- LEGEND -->
+  <div style="display:flex; gap:24px; justify-content:center; margin-top:28px;">
+    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#aaa;">
+      <div style="width:20px;height:20px;border-radius:4px;background:#1E2D1E;border:1.5px solid #2D4A2D;"></div> Available
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#aaa;">
+      <div style="width:20px;height:20px;border-radius:4px;background:var(--gold);"></div> Selected
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#aaa;">
+      <div style="width:20px;height:20px;border-radius:4px;background:#1A1A1A;border:1.5px solid #2A2A2A;"></div> Booked
+    </div>
+  </div>
+
+  <!-- BOOKING SUMMARY -->
+  <div id="summary" class="card" style="margin-top:32px; padding:24px; display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="font-size:16px; font-weight:600;">Booking Summary</h3>
+      <div>
+        <span style="color:#777; font-size:13px;">Seats: </span>
+        <span id="selectedLabels" style="font-weight:600; color:var(--gold);"></span>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <span id="seatCount" style="font-size:22px; font-weight:700;"></span>
+        <span style="color:#777; font-size:14px;"> × ₹{{ "%.0f"|format(showtime.price) }} = </span>
+        <span id="totalPrice" class="gold" style="font-size:22px; font-weight:700;"></span>
+      </div>
+      <form id="bookingForm" method="POST" action="/book">
+        <input type="hidden" name="showtime_id" value="{{ showtime.id }}">
+        <div id="seatInputs"></div>
+        <button type="submit" class="btn-primary" style="font-size:16px; padding:12px 32px;">
+          Confirm Booking
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PRICE = {{ showtime.price }};
+let selected = new Map(); // id → label
+
+function toggleSeat(el) {
+  const id    = el.dataset.id;
+  const label = el.dataset.label;
+  if (selected.has(id)) {
+    selected.delete(id);
+    el.classList.remove('selected');
+    el.classList.add('available');
+  } else {
+    if (selected.size >= 10) {
+      alert('Max 10 seats per booking.');
+      return;
+    }
+    selected.set(id, label);
+    el.classList.remove('available');
+    el.classList.add('selected');
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  const summary = document.getElementById('summary');
+  if (selected.size === 0) {
+    summary.style.display = 'none';
+    return;
+  }
+  summary.style.display = 'block';
+  const labels = [...selected.values()].sort();
+  document.getElementById('selectedLabels').textContent = labels.join(', ');
+  document.getElementById('seatCount').textContent      = selected.size;
+  document.getElementById('totalPrice').textContent     = '₹' + (selected.size * PRICE);
+
+  const container = document.getElementById('seatInputs');
+  container.innerHTML = '';
+  for (const [id] of selected) {
+    const inp = document.createElement('input');
+    inp.type  = 'hidden';
+    inp.name  = 'seat_ids';
+    inp.value = id;
+    container.appendChild(inp);
+  }
+}
+
+// Auto-refresh seat availability every 15 seconds (NFR: <5s response)
+setInterval(async () => {
+  const res  = await fetch('/api/seats/{{ showtime.id }}');
+  const data = await res.json();
+  data.forEach(seat => {
+    const el = document.querySelector(`.seat[data-id="${seat.id}"]`);
+    if (!el) return;
+    if (seat.status === 'booked' && !el.classList.contains('selected')) {
+      el.classList.remove('available');
+      el.classList.add('booked');
+      el.onclick = null;
+      if (selected.has(seat.id)) {
+        selected.delete(String(seat.id));
+        updateSummary();
+      }
+    }
+  });
+}, 15000);
+</script>
+{% endblock %}

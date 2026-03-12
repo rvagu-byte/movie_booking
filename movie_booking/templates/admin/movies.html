@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Manage Movies — Admin{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px;">
+  <h1 class="font-display" style="font-size:36px; letter-spacing:3px;">MANAGE <span class="gold">MOVIES</span></h1>
+  <a href="/admin/movies/add" class="btn-primary">+ Add Movie</a>
+</div>
+<div class="card" style="overflow:hidden;">
+  <table style="width:100%; border-collapse:collapse; font-size:14px;">
+    <thead>
+      <tr style="border-bottom:1px solid var(--border); background:#0F0F18;">
+        {% for col in ['Title', 'Genre', 'Year', 'Rating', 'Runtime', 'Status', 'Actions'] %}
+        <th style="padding:14px 16px; text-align:left; color:#777; font-size:11px; letter-spacing:1px; font-weight:600;">{{ col }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in movies %}
+      <tr style="border-bottom:1px solid var(--border);"
+          onmouseover="this.style.background='#13131A'" onmouseout="this.style.background=''">
+        <td style="padding:14px 16px; font-weight:600;">{{ m.title }}</td>
+        <td style="padding:14px 16px; color:#aaa; font-size:12px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ m.genre }}</td>
+        <td style="padding:14px 16px; color:#aaa;">{{ m.release_year }}</td>
+        <td style="padding:14px 16px; color:var(--gold);">★ {{ "%.1f"|format(m.rating) }}</td>
+        <td style="padding:14px 16px; color:#aaa;">{{ m.runtime }} min</td>
+        <td style="padding:14px 16px;">
+          <span class="badge" style="{% if m.is_active %}background:rgba(74,222,128,0.1);color:#4ade80;border:1px solid rgba(74,222,128,0.3);{% else %}background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.3);{% endif %} padding:4px 10px;">
+            {{ 'ACTIVE' if m.is_active else 'HIDDEN' }}
+          </span>
+        </td>
+        <td style="padding:14px 16px;">
+          <form method="POST" action="/admin/movies/toggle/{{ m.id }}" style="display:inline;">
+            <button type="submit" style="background:transparent; border:1px solid #555; color:#aaa; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:12px;">
+              {{ 'Hide' if m.is_active else 'Show' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

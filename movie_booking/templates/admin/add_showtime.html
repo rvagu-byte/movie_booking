@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Add Showtime — Admin{% endblock %}
+{% block content %}
+<div style="max-width:480px; margin:0 auto;">
+  <a href="/admin/showtimes" style="color:#666; font-size:13px; text-decoration:none;">← Back to Showtimes</a>
+  <h1 class="font-display" style="font-size:36px; letter-spacing:3px; margin:16px 0 28px;">ADD <span class="gold">SHOWTIME</span></h1>
+  <div class="card" style="padding:32px;">
+    <form method="POST">
+      <div style="margin-bottom:20px;">
+        <label>Movie *</label>
+        <select name="movie_id" required>
+          <option value="">-- Select Movie --</option>
+          {% for m in movies %}
+          <option value="{{ m.id }}">{{ m.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label>Show Date *</label>
+        <input type="date" name="show_date" required/>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label>Show Time *</label>
+        <select name="show_time" required>
+          <option value="10:00">10:00 AM</option>
+          <option value="13:00">01:00 PM</option>
+          <option value="16:00">04:00 PM</option>
+          <option value="19:00">07:00 PM</option>
+          <option value="22:00">10:00 PM</option>
+        </select>
+      </div>
+      <div style="margin-bottom:28px;">
+        <label>Ticket Price (₹)</label>
+        <input type="number" name="price" value="200" min="50" max="2000" step="50"/>
+      </div>
+      <div style="background:rgba(245,197,24,0.08); border:1px solid rgba(245,197,24,0.2); border-radius:8px; padding:12px 16px; font-size:13px; color:#aaa; margin-bottom:24px;">
+        💺 100 seats (Rows A–J, 10 seats each) will be auto-created for this showtime.
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; padding:13px; font-size:15px;">Create Showtime</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

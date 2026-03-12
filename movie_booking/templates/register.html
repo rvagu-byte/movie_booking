@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Register — CineMax{% endblock %}
+{% block content %}
+<div style="max-width:400px; margin:40px auto;">
+  <div style="text-align:center; margin-bottom:32px;">
+    <h1 class="font-display" style="font-size:40px; letter-spacing:3px;">JOIN <span class="gold">CINEMAX</span></h1>
+    <p style="color:#777; margin-top:6px;">Create your account to start booking</p>
+  </div>
+  <div class="card" style="padding:32px;">
+    <form method="POST" action="/register">
+      <div style="margin-bottom:20px;">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="Rohith Prasad"/>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label>Email Address</label>
+        <input type="email" name="email" required placeholder="you@example.com"/>
+      </div>
+      <div style="margin-bottom:28px;">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Min 6 characters"/>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; text-align:center; font-size:15px; padding:13px;">Create Account</button>
+    </form>
+  </div>
+  <p style="text-align:center; color:#666; font-size:14px; margin-top:20px;">
+    Already have an account? <a href="/login" style="color:var(--gold); text-decoration:none;">Sign in</a>
+  </p>
+</div>
+{% endblock %}
