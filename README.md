@@ -24,33 +24,36 @@ TECH STACK
 
 PROJECT STRUCTURE
 -----------------
-  movie_booking/
-  ├── app.py                  Flask app factory
-  ├── extensions.py           db and login_manager (fixes circular import)
-  ├── models.py               5 database models
-  ├── seed_data.py            Loads TMDB CSV into database (run once)
-  ├── requirements.txt        Python dependencies
-  ├── tmdb_5000_movies.csv    Kaggle dataset
-  ├── routes/
-  │   ├── auth.py             Login, Register, Logout
-  │   ├── movies.py           Homepage, Search, Movie Detail
-  │   ├── booking.py          Seat Map, Book, Cancel, /api/seats
-  │   └── admin.py            Dashboard, Movies, Showtimes
-  └── templates/
-      ├── base.html           Master layout
-      ├── home.html           Movie grid with search + genre filter
-      ├── movie.html          Movie detail + showtimes
-      ├── seats.html          Interactive seat map
-      ├── confirmation.html   Booking confirmed + reference code
-      ├── my_bookings.html    User booking history
-      ├── login.html
-      ├── register.html
-      └── admin/
-          ├── dashboard.html
-          ├── movies.html
-          ├── add_movie.html
-          ├── showtimes.html
-          └── add_showtime.html
+movie_booking/
+  app.py                  Flask app factory
+  extensions.py           db and login_manager
+  models.py               5 database models
+  seed_data.py            Loads TMDB CSV (run once)
+  requirements.txt        Python dependencies
+  tmdb_5000_movies.csv    Kaggle dataset
+
+  routes/
+    auth.py               Login, Register, Logout
+    movies.py             Homepage, Search, Movie Detail
+    booking.py            Seat Map, Book, Cancel, API
+    admin.py              Dashboard, Movies, Showtimes
+
+  templates/
+    base.html             Master layout
+    home.html             Movie grid with genre filter
+    movie.html            Movie detail and showtimes
+    seats.html            Interactive seat map
+    confirmation.html     Booking confirmed page
+    my_bookings.html      User booking history
+    login.html            Login form
+    register.html         Register form
+
+    admin/
+      dashboard.html      Stats and recent bookings
+      movies.html         Movie list
+      add_movie.html      Add movie form
+      showtimes.html      Showtime list
+      add_showtime.html   Add showtime form
 
 
 HOW TO RUN
